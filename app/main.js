@@ -2,7 +2,9 @@
 // Hash routes (no network, no build step):
 //   #/                       the board: search + filters + sort, all live
 //   #/?category=Audio        the board, pre-filtered (used by screenshots)
-//   #/deal/<id>              one deal, with its verdict evidence
+//   #/?v=new-low             the board, showing only NEW LOW deals
+//   #/deal/<id>              one deal, with its verdict evidence and the
+//                            same product's price at other stores
 //
 // The board state lives in the URL hash, so a filtered view is a link you
 // can share, and the back button works. window.__shotReady is false while
@@ -19,6 +21,7 @@ const TOTAL_SAVED = Math.round(deals.reduce((sum, d) => sum + (d.was - d.price),
 const COUNTS = {
   total: deals.length,
   newLow: deals.filter((d) => d.verdict === "new-low").length,
+  fresh: deals.filter((d) => String(d.checked).startsWith("2026-11-28")).length,
   stores: STORES,
   categories: new Set(deals.map((d) => d.category)).size,
   totalSaved: TOTAL_SAVED,
@@ -35,8 +38,16 @@ function readState() {
     category: params.get("category") ?? searchParams.get("category") ?? "All categories",
     store: params.get("store") ?? searchParams.get("store") ?? "All stores",
     minOff: Number(params.get("min") ?? searchParams.get("min") ?? 0),
+    verdict: params.get("v") ?? searchParams.get("v") ?? "all",
     sort: params.get("sort") ?? searchParams.get("sort") ?? "discount",
   };
+}
+
+function verdictPasses(d, verdict) {
+  if (verdict === "new-low") return d.verdict === "new-low";
+  if (verdict === "strong-plus") return d.verdict === "new-low" || d.verdict === "strong";
+  if (verdict === "routine") return d.verdict === "routine";
+  return true;
 }
 
 function applyFilters(state) {
@@ -45,6 +56,7 @@ function applyFilters(state) {
     if (state.category !== "All categories" && d.category !== state.category) return false;
     if (state.store !== "All stores" && d.store !== state.store) return false;
     if (percentOff(d) < state.minOff) return false;
+    if (!verdictPasses(d, state.verdict)) return false;
     if (q && !`${d.title} ${d.store} ${d.category} ${d.verdict}`.toLowerCase().includes(q)) return false;
     return true;
   });
@@ -63,6 +75,7 @@ function writeHash(state) {
   if (state.category !== "All categories") params.set("category", state.category);
   if (state.store !== "All stores") params.set("store", state.store);
   if (state.minOff) params.set("min", String(state.minOff));
+  if (state.verdict !== "all") params.set("v", state.verdict);
   if (state.sort !== "discount") params.set("sort", state.sort);
   const query = params.toString();
   history.replaceState(null, "", `#/${query ? `?${query}` : ""}`);
@@ -73,6 +86,7 @@ function bindControls(state) {
   const category = document.getElementById("category");
   const store = document.getElementById("store");
   const minOff = document.getElementById("minOff");
+  const verdict = document.getElementById("verdict");
   const sort = document.getElementById("sort");
   const clear = document.getElementById("clear");
   const clear2 = document.getElementById("clear2");
@@ -81,6 +95,7 @@ function bindControls(state) {
     state.category = category.value;
     state.store = store.value;
     state.minOff = Number(minOff.value);
+    state.verdict = verdict.value;
     state.sort = sort.value;
     writeHash(state);
     render(false);
@@ -89,9 +104,10 @@ function bindControls(state) {
   category.addEventListener("change", refresh);
   store.addEventListener("change", refresh);
   minOff.addEventListener("change", refresh);
+  verdict.addEventListener("change", refresh);
   sort.addEventListener("change", refresh);
   const reset = () => {
-    Object.assign(state, { q: "", category: "All categories", store: "All stores", minOff: 0, sort: "discount" });
+    Object.assign(state, { q: "", category: "All categories", store: "All stores", minOff: 0, verdict: "all", sort: "discount" });
     writeHash(state);
     render(false);
   };

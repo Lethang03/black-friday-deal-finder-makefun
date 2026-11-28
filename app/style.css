@@ -71,6 +71,14 @@ input:focus, select:focus { outline: 2px solid var(--amber); outline-offset: 1px
 .verdict.new-low { background: var(--green-bg); color: var(--green); }
 .verdict.strong { background: #3d2c05; color: var(--amber); }
 .verdict.routine { background: var(--grey-bg); color: var(--grey); }
+/* NEW 28 NOV tag: marks every deal whose price was checked on the morning
+   of 28 November, so the freshest finds stand out on the board. */
+.fresh {
+  font-size: 0.68rem; font-weight: 800; letter-spacing: 0.05em;
+  color: var(--amber); border: 1px solid var(--amber);
+  padding: 0.14rem 0.45rem; border-radius: 999px; white-space: nowrap;
+  margin-right: 0.35rem;
+}
 .card h3 { margin: 0.1rem 0 0; font-size: 1.06rem; line-height: 1.3; }
 .card h3 a { color: var(--ink); text-decoration: none; }
 .card h3 a:hover { color: var(--amber); text-decoration: underline; }
@@ -81,6 +89,10 @@ input:focus, select:focus { outline: 2px solid var(--amber); outline-offset: 1px
 .off { font-weight: 700; color: var(--green); }
 .save { margin: 0; color: var(--muted); font-size: 0.88rem; }
 .evidence { margin: 0.35rem 0 0; font-size: 0.92rem; color: var(--ink); }
+/* One-line cross-store note on a card: where else the same product was
+   checked, and at what price. The deal page carries the full table. */
+.also { margin: 0.15rem 0 0; font-size: 0.86rem; color: var(--muted); }
+.also::before { content: "↔ "; color: var(--amber); }
 .actions { margin: 0.6rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .btn {
   display: inline-block; background: var(--amber); color: var(--amber-ink);
@@ -100,6 +112,13 @@ input:focus, select:focus { outline: 2px solid var(--amber); outline-offset: 1px
 .facts { display: grid; grid-template-columns: 12rem 1fr; gap: 0.45rem 1rem; margin: 1rem 0; }
 .facts dt { color: var(--muted); font-weight: 600; }
 .facts dd { margin: 0; }
+/* Same-product price comparison on a deal page: one row per store that was
+   checked, cheapest first, this deal's own row highlighted. */
+.compare { width: 100%; border-collapse: collapse; margin: 0.6rem 0; font-size: 0.95rem; }
+.compare th, .compare td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--line); }
+.compare th { color: var(--muted); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.compare tr.mine td { background: var(--card2); font-weight: 700; }
+.compare tr.mine td:first-child { border-left: 3px solid var(--amber); }
 .note { color: var(--muted); font-size: 0.9rem; }
 .more ul { padding-left: 1.2rem; }
 .empty { grid-column: 1 / -1; color: var(--muted); }
@@ -110,4 +129,5 @@ footer { max-width: 1180px; margin: 0 auto; padding: 0 1.25rem 2rem; color: var(
   .method dl, .facts { grid-template-columns: 1fr; }
   .method dd { margin-bottom: 0.4rem; }
   .grid { grid-template-columns: 1fr; }
+  .compare th:nth-child(3), .compare td:nth-child(3) { display: none; }
 }
